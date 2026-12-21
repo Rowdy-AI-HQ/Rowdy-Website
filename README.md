@@ -1,22 +1,41 @@
 # Rowdy-Website
 
-Official multi-page website for **Rowdy** — one app and website by Jayden Imel.
+Official multi-page website for **Rowdy** by Jayden Imel — Home, Features,
+Download, About and Contact.
 
 **Live site:** https://palmyflask.github.io/Rowdy-Website/
 
+## Live features
+
+The home page is wired to the real Rowdy APIs:
+
+- **Live API status** — calls APIv2 `GET /health`
+  (https://apiv2.areturns13.workers.dev/health), preferring the APIv3
+  gateway (https://apiv3.areturns13.workers.dev/health) with direct
+  APIv2 fallback, and shows the result in a status pill.
+- **Chat with Rowdy** — sends messages to the Rowdy AI module through
+  APIv2 `POST /chat` (via APIv3 when available). If both APIs are
+  unreachable, it answers with local fallback logic and labels the
+  source honestly.
+
 ## Pages
 
-- [Home](index.html)
-- [Features](features.html)
-- [Download](download.html)
-- [About](about.html)
-- [Contact](contact.html)
+- `index.html` — Home, live API status and Rowdy chat
+- `features.html` — Features
+- `download.html` — Download (Card-a-Rowt releases:
+  https://github.com/palmyflask/Card-a-Rowt/releases)
+- `about.html` — About
+- `contact.html` — Contact
 
-Shared styles live in `assets/css/styles.css` and shared behavior in `assets/js/main.js`. The site is plain HTML, CSS, and JavaScript with no build step, published with GitHub Pages from the `main` branch.
+## Layout
 
-## Run locally
+- `assets/css/styles.css` — site styles
+- `assets/js/main.js` — shared page behavior
+- `assets/js/api.js` — APIv2/APIv3 client (health, version, cards, chat)
+- `assets/js/chat.js` — live status + chat UI wiring
+- `test/site.test.js` — page, health and chat tests (`npm test`)
 
-Open `index.html` in a browser, or serve the folder with any static file server.
+The site is static and published with GitHub Pages from `main`.
 
 ## Rowdy ecosystem
 
