@@ -3,7 +3,7 @@
 Official multi-page website for **Rowdy** by Jayden Imel — Home, Features,
 Download, About and Contact.
 
-**Live site:** https://palmyflask.github.io/Rowdy-Website/
+**Live site:** https://rowdy-ai-hq.github.io/Rowdy-Website/
 
 ## Live features
 
@@ -23,7 +23,7 @@ The home page is wired to the real Rowdy APIs:
 - `index.html` — Home, live API status and Rowdy chat
 - `features.html` — Features
 - `download.html` — Download (Card-a-Rowt releases:
-  https://github.com/palmyflask/Card-a-Rowt/releases)
+  https://github.com/Rowdy-AI-HQ/Card-a-Rowt/releases)
 - `about.html` — About
 - `contact.html` — Contact
 
@@ -39,13 +39,14 @@ The site is static and published with GitHub Pages from `main`.
 
 ## Rowdy ecosystem
 
-- Website: [Rowdy-Website](https://github.com/palmyflask/Rowdy-Website) · [Live site](https://palmyflask.github.io/Rowdy-Website/)
-- App: [Card-a-Rowt](https://github.com/palmyflask/Card-a-Rowt)
-- Cloudflare service: [APIv2](https://github.com/palmyflask/APIv2)
-- Gateway: [APIv3](https://github.com/palmyflask/APIv3)
-- Runner: [APIv30](https://github.com/palmyflask/APIv30)
-- AI module: [Rowdy](https://github.com/palmyflask/Rowdy)
+- Website: [Rowdy-Website](https://github.com/Rowdy-AI-HQ/Rowdy-Website) · [Live site](https://rowdy-ai-hq.github.io/Rowdy-Website/)
+- App: [Card-a-Rowt](https://github.com/Rowdy-AI-HQ/Card-a-Rowt)
+- Cloudflare service: [APIv2](https://github.com/Rowdy-AI-HQ/APIv2)
+- Gateway: [APIv3](https://github.com/Rowdy-AI-HQ/APIv3)
+- Runner: [APIv30](https://github.com/Rowdy-AI-HQ/APIv30)
+- AI module: [Rowdy](https://github.com/Rowdy-AI-HQ/Rowdy)
 
 ## Owner
 
 Jayden Imel · [github.com/palmyflask](https://github.com/palmyflask) · palmyflask@outlook.com
+
