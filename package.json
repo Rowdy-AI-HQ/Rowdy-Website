@@ -1,0 +1,9 @@
+{
+  "name": "rowdy-website",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Official multi-page website for Rowdy by Jayden Imel - Home, Features, Download, About and Contact.",
+  "type": "module",
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=18" }
+}
