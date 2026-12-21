@@ -14,3 +14,15 @@ main{max-width:1080px;margin:0 auto;padding:2rem clamp(1rem,5vw,3rem) 3rem}
 .contact-form input,.contact-form textarea{font:inherit;padding:.65rem;border:1px solid var(--line);border-radius:10px;background:#fff}
 footer{padding:2rem clamp(1rem,5vw,3rem);color:var(--muted);border-top:1px solid var(--line);background:#fff}
 a{color:var(--brand)}
+
+/* Live API status + Rowdy chat */
+.pill{display:inline-block;border-radius:999px;padding:.3rem .9rem;background:#e8edf5;font-weight:600}
+.pill.ok{background:#d9f2e2}
+.pill.bad{background:#fbe0e0}
+.chat-log{display:grid;gap:.5rem;margin:1rem 0}
+.chat-msg{border-radius:12px;padding:.65rem .95rem;background:#eef2f8;max-width:85%}
+.chat-msg.me{background:var(--brand);color:#fff;justify-self:end}
+.chat-form{display:flex;gap:.6rem;flex-wrap:wrap}
+.chat-form input{flex:1;min-width:220px;font:inherit;padding:.65rem 1rem;border:1px solid var(--line);border-radius:999px}
+.chat-source{color:var(--muted);font-size:.9rem}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
