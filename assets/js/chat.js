@@ -1,7 +1,12 @@
 // Rowdy website live status + chat UI wiring.
 // Calls APIv2 health (via APIv3 gateway, direct fallback) on load and
 // sends chat to the Rowdy AI module through APIv2 POST /chat.
+// Weekly usage: dark rounded "Usage remaining / X% left" card above
+// the chat form (mobile + desktop), backed by the rowdy-usage Worker.
+// At 100% new chats are blocked until the weekly reset; failed chats
+// are refunded so they do not count toward usage.
 import { createRowdyApi } from "./api.js";
+import { createUsageClient, createUsageCard, renderUsageCard } from "./usage.js";
 
 export function formatHealth(health) {
   if (!health || health.ok !== true) return "API status unknown";
@@ -11,8 +16,9 @@ export function formatHealth(health) {
   return service + " healthy · version " + version;
 }
 
-export function initChat(documentRef, api) {
+export function initChat(documentRef, api, usageClient) {
   const client = api || createRowdyApi();
+  const usage = usageClient || createUsageClient();
   const statusEl = documentRef.getElementById("api-status");
   const detailEl = documentRef.getElementById("api-detail");
   const checkBtn = documentRef.getElementById("api-check");
@@ -21,6 +27,14 @@ export function initChat(documentRef, api) {
   const inputEl = documentRef.getElementById("chat-input");
   const sourceEl = documentRef.getElementById("chat-source");
   if (!statusEl || !formEl) return null;
+
+  const usageCard = createUsageCard(documentRef);
+  formEl.before(usageCard);
+  renderUsageCard(usageCard, null);
+  async function refreshUsage() {
+    try { renderUsageCard(usageCard, await usage.fetchUsage()); }
+    catch { renderUsageCard(usageCard, null); }
+  }
 
   async function checkHealth() {
     statusEl.textContent = "Checking APIv2 health...";
@@ -34,34 +48,60 @@ export function initChat(documentRef, api) {
     } catch {
       statusEl.textContent = "API unreachable right now";
       statusEl.className = "pill bad";
-      if (detailEl) detailEl.textContent = "Chat will answer locally until the API is back.";
+      if (detailEl) detailEl.textContent = "Tried APIv3 gateway and APIv2 direct.";
       return false;
     }
   }
+
+  function addMessage(role, text) {
+    if (!logEl) return;
+    const row = documentRef.createElement("div");
+    row.className = "msg " + role;
+    const who = documentRef.createElement("strong");
+    who.textContent = role === "me" ? "You: " : "Rowdy: ";
+    row.append(who, documentRef.createTextNode(text));
+    logEl.appendChild(row);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
   if (checkBtn) checkBtn.addEventListener("click", checkHealth);
+  checkHealth();
+  refreshUsage();
 
   formEl.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const message = inputEl.value.trim();
+    const message = (inputEl.value || "").trim();
     if (!message) return;
     inputEl.value = "";
-    const mine = documentRef.createElement("div");
-    mine.className = "chat-msg me";
-    mine.textContent = message;
-    logEl.append(mine);
-    const reply = documentRef.createElement("div");
-    reply.className = "chat-msg";
-    reply.textContent = "Rowdy is thinking...";
-    logEl.append(reply);
-    const res = await client.chat(message);
-    reply.textContent = res.reply;
-    if (sourceEl) sourceEl.textContent = "Source: " + (res.source || "api") + (res._baseUrl ? " via " + res._baseUrl + "/chat" : "");
+    addMessage("me", message);
+    // Weekly usage gate (429 at 100% = wait until reset). If the usage
+    // worker is unreachable, do not block the chat.
+    let gate = null;
+    try { gate = await usage.checkChat(); } catch { gate = null; }
+    if (gate && !gate.allowed) {
+      renderUsageCard(usageCard, gate.usage);
+      addMessage("rowdy", gate.message || "You have used 100% of your weekly chat limit. Please wait until next week for new chats.");
+      if (sourceEl) sourceEl.textContent = "Weekly limit reached · resets " + (gate.usage && gate.usage.resetAt ? new Date(gate.usage.resetAt).toLocaleString() : "next Monday");
+      return;
+    }
+    const counted = Boolean(gate && gate.allowed);
+    if (gate) renderUsageCard(usageCard, gate.usage);
+    try {
+      const result = await client.chat(message);
+      addMessage("rowdy", result.reply);
+      if (sourceEl) sourceEl.textContent = "Source: " + (result.source || "APIv2") + " · " + result._baseUrl + "/chat";
+    } catch {
+      addMessage("rowdy", "I could not reach the Rowdy API just now. Please try again in a moment.");
+      if (sourceEl) sourceEl.textContent = "Chat failed (APIv3 gateway and APIv2 direct both unreachable).";
+      if (counted) {
+        try { renderUsageCard(usageCard, await usage.refundChat()); } catch { /* keep card */ }
+      }
+    }
   });
 
-  checkHealth();
-  return { checkHealth };
+  return { checkHealth, refreshUsage, usageCard };
 }
 
-if (typeof document !== "undefined") {
+if (typeof document !== "undefined" && document.getElementById("chat-form")) {
   initChat(document);
 }
