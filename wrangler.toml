@@ -1,0 +1,9 @@
+# Main Rowdy-AI-HQ organization website on Cloudflare.
+# Workers static assets: https://rowdy-ai-hq.areturns13.workers.dev/
+# Existing deployment also live at https://rowdy-website.areturns13.workers.dev/
+name = "rowdy-ai-hq"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[assets]
+directory = "."
