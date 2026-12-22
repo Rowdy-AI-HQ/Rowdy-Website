@@ -44,12 +44,12 @@ module that powers Card-a-Rowt and the APIv30 runner.</p>
 <div id="chat-log" class="chat-log">
 <div class="chat-msg">Howdy! I am Rowdy. Ask me about cards, the API, or say help.</div>
 </div>
-<form id="chat-form" class="chat-form">
+<label for="model-picker">Model</label> <select id="model-picker" aria-label="Rowdy model picker"><option value="rowdy-1.0">Rowdy 1.0 — fast, brief</option><option value="rowdy-1.5">Rowdy 1.5 — everyday</option><option value="rowdy-2.0">Rowdy 2.0 — balanced</option><option value="rowdy-2.5">Rowdy 2.5 — advanced</option><option value="rowdy-3.0" selected>Rowdy 3.0 — highest/best (default)</option></select><p class="chat-source">Same base Workers AI for every tier; tiers differ by system prompt, temperature, and max tokens.</p><form id="chat-form" class="chat-form">
 <label class="sr-only" for="chat-input">Message Rowdy</label>
 <input id="chat-input" type="text" placeholder="Message Rowdy" autocomplete="off">
 <button class="button" type="submit">Send</button>
 </form>
-<p id="chat-source" class="chat-source"></p>
+<p id="chat-source" class="chat-source"></p><section class="card" aria-label="AI image generation"><h2>Generate an image with Rowdy</h2><p>Describe an image and Rowdy will generate it with Workers AI (flux-1-schnell) through APIv2. No keys in this page. Generated images are labeled AI-generated.</p><form id="image-form" class="chat-form"><label class="sr-only" for="image-prompt">Image prompt</label><input id="image-prompt" type="text" placeholder="A red card castle at sunset, playing-card towers" autocomplete="off" maxlength="1000"><button type="submit" id="image-button">Generate image</button></form><p id="image-status" class="chat-source" aria-live="polite"></p><figure id="image-result" hidden><img id="generated-image" alt="AI-generated image from your prompt" style="max-width:100%;height:auto;border-radius:12px"><figcaption>AI-generated image · <span id="image-meta"></span> · <a id="image-download" href="#" download="rowdy-ai-image.jpg">Download image</a></figcaption></figure></section>
 </section>
 <section class="grid" aria-label="Rowdy ecosystem">
 <article class="card"><h2>Card-a-Rowt</h2><p>The Rowdy app experience.</p><p><a href="https://github.com/Rowdy-AI-HQ/Card-a-Rowt">View the app repo</a> · <a href="https://github.com/Rowdy-AI-HQ/Card-a-Rowt/releases">Downloads</a></p></article>
