@@ -1,0 +1,39 @@
+name: patch-remote-builtin
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Built-in APIv3 shell endpoint, no server/token fields
+        run: |
+          python3 - <<'PY'
+          import re
+          p='remote.html'; s=open(p).read()
+          # remove server/token inputs, keep one connect button
+          s=re.sub(r'<div class="bar">.*?</div>', '<div class="bar"><button id="connect">Connect to Rowdy shell</button><button id="disconnect">Disconnect</button></div>', s, flags=re.S)
+          s=s.replace('Connect real Cloudflare shell','Rowdy Cloudflare shell')
+          s=s.replace('Open ⚙, enter your token, and connect.','Connecting to Rowdy Cloudflare shell…')
+          # replace connect handler with built-in endpoint + auto-connect
+          s=re.sub(r"\$\('connect'\)\.onclick=.*?\$('gearMenu'\)\.classList\.remove\('open'\);\};", """const SHELL_URL='wss://apiv3.areturns13.workers.dev/shell';
+          function connectShell(){if(ws&&(ws.readyState===0||ws.readyState===1))return;
+           term.writeln('Connecting to Rowdy Cloudflare shell (APIv3 \u2192 APIv2 \u2192 Container)…');
+           ws=new WebSocket(SHELL_URL);
+           ws.onopen=()=>{setStatus('htch-runtime · connected (real shell)',true);addRecent('Rowdy Cloudflare shell');sendResize();term.focus();};
+           ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='output')term.write(m.data);}catch(_){term.write(String(e.data));}};
+           ws.onclose=()=>{setStatus('htch-runtime · not connected',false);term.writeln('\\r\\n\\x1b[38;5;203mNot connected — shell closed. Reconnect in ⚙.\\x1b[0m');};
+           ws.onerror=()=>term.writeln('\\r\\n\\x1b[38;5;203mNot connected: Rowdy shell server unreachable.\\x1b[0m');}
+          $('connect').onclick=()=>{connectShell();$('gearMenu').classList.remove('open');};
+          $('disconnect').onclick=()=>{if(ws)ws.close();$('gearMenu').classList.remove('open');};
+          connectShell();""", s, flags=re.S)
+          assert 'id="server"' not in s and 'id="token"' not in s, 'fields remain'
+          assert 'wss://apiv3.areturns13.workers.dev/shell' in s
+          open(p,'w').write(s); print('patched', len(s))
+          PY
+      - run: |
+          git config user.name "rowdy-bot"
+          git config user.email "rowdy-bot@users.noreply.github.com"
+          git add remote.html
+          git diff --cached --quiet || git commit -m "Remote: built-in APIv3 shell endpoint, no server/token fields"
+          git push
