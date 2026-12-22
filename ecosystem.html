@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rowdy ecosystem — health dashboard</title><link rel="stylesheet" href="assets/css/styles.css">
+<style>main{max-width:1000px;margin:auto;padding:24px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}article{border:1px solid #8884;border-radius:12px;padding:16px}pre{white-space:pre-wrap}</style></head>
+<body><main>
+<p><a href="index.html">← Rowdy home</a></p>
+<h1>Rowdy ecosystem — all 7 repos connected</h1>
+<p><strong>API flow:</strong> Website/Card -&gt; APIv3 -&gt; APIv2 -&gt; Rowdy. Shared config: <a href="config/ecosystem.json">config/ecosystem.json</a> (same map in every repo).</p>
+<p><strong>Health:</strong> <span id="v3">APIv3 checking…</span> · <span id="v2">APIv2 checking…</span></p>
+<p><a href="https://apiv3.areturns13.workers.dev/health">APIv3 health</a> · <a href="https://apiv2.areturns13.workers.dev/health">APIv2 health</a> · <a href="https://apiv3.areturns13.workers.dev/site/">Website through gateway</a> · <a href="https://rowdy-usage.areturns13.workers.dev/">Usage dashboard</a> · <a href="https://rowdy-ai-hq.github.io/Card-a-Rowt/">Card-a-Rowt live</a></p>
+<section class="grid">
+<article><h2>Rowdy</h2><p>AI module</p><p><a href="https://github.com/Rowdy-AI-HQ/Rowdy">Repo</a> · <a href="https://github.com/Rowdy-AI-HQ/Rowdy#readme">README</a> · <a href="https://github.com/Rowdy-AI-HQ/Rowdy/blob/main/config/ecosystem.json">config/ecosystem.json</a></p></article>
+<article><h2>Rowdy-Website</h2><p>Website</p><p><a href="https://github.com/Rowdy-AI-HQ/Rowdy-Website">Repo</a> · <a href="https://github.com/Rowdy-AI-HQ/Rowdy-Website#readme">README</a> · <a href="https://github.com/Rowdy-AI-HQ/Rowdy-Website/blob/main/config/ecosystem.json">config/ecosystem.json</a></p></article>
+<article><h2>APIv30</h2><p>Runner</p><p><a href="https://github.com/Rowdy-AI-HQ/APIv30">Repo</a> · <a href="https://github.com/Rowdy-AI-HQ/APIv30#readme">README</a> · <a href="https://github.com/Rowdy-AI-HQ/APIv30/blob/main/config/ecosystem.json">config/ecosystem.json</a></p></article>
+<article><h2>APIv3</h2><p>Gateway</p><p><a href="https://github.com/Rowdy-AI-HQ/APIv3">Repo</a> · <a href="https://github.com/Rowdy-AI-HQ/APIv3#readme">README</a> · <a href="https://github.com/Rowdy-AI-HQ/APIv3/blob/main/config/ecosystem.json">config/ecosystem.json</a></p></article>
+<article><h2>Rowdy-Cloudflare</h2><p>Cloudflare deploy</p><p><a href="https://github.com/Rowdy-AI-HQ/Rowdy-Cloudflare">Repo</a> · <a href="https://github.com/Rowdy-AI-HQ/Rowdy-Cloudflare#readme">README</a> · <a href="https://github.com/Rowdy-AI-HQ/Rowdy-Cloudflare/blob/main/config/ecosystem.json">config/ecosystem.json</a></p></article>
+<article><h2>APIv2</h2><p>API service</p><p><a href="https://github.com/Rowdy-AI-HQ/APIv2">Repo</a> · <a href="https://github.com/Rowdy-AI-HQ/APIv2#readme">README</a> · <a href="https://github.com/Rowdy-AI-HQ/APIv2/blob/main/config/ecosystem.json">config/ecosystem.json</a></p></article>
+<article><h2>Card-a-Rowt</h2><p>App</p><p><a href="https://github.com/Rowdy-AI-HQ/Card-a-Rowt">Repo</a> · <a href="https://github.com/Rowdy-AI-HQ/Card-a-Rowt#readme">README</a> · <a href="https://github.com/Rowdy-AI-HQ/Card-a-Rowt/blob/main/config/ecosystem.json">config/ecosystem.json</a></p></article>
+</section>
+<h2>Runner &amp; deploy</h2>
+<p>APIv30 runner: <code>npm install &amp;&amp; node src/index.js all</code>. Cloudflare deploy: from <a href="https://github.com/Rowdy-AI-HQ/Rowdy-Cloudflare">Rowdy-Cloudflare</a> or <code>npx wrangler deploy</code> in APIv2/APIv3, then verify <code>/health</code>.</p>
+<pre id="raw" aria-live="polite"></pre>
+</main><script>
+async function check(id,url){const el=document.getElementById(id);try{const r=await fetch(url);const j=await r.json();el.textContent=id.toUpperCase()+" "+(j.status||(j.ok?"healthy":"responded"))+" ("+r.status+")";document.getElementById("raw").textContent+=url+"\n"+JSON.stringify(j,null,2)+"\n\n";}catch(e){el.textContent=id.toUpperCase()+" unreachable";}}
+check("v3","https://apiv3.areturns13.workers.dev/health");
+check("v2","https://apiv2.areturns13.workers.dev/health");
+</script></body></html>
