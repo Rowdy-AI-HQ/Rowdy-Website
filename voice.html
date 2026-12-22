@@ -50,7 +50,7 @@
     <progress id="bar" max="100" value="0" aria-label="Kokoro loading progress"></progress>
   </section>
   <section class="grid">
-    <div class="tile"><b>⚡ Preload + cache</b>Model downloads once, then loads from browser cache.</div>
+    <div class="tile"><b>⚡ Preload + cache</b>Smaller q4 quantized model preloads on voice open, downloads once, then loads from browser cache. First sentence speaks fast; the rest stream.</div>
     <div class="tile"><b>⏱ 5s timeout fallback</b>If Kokoro is slow, the browser voice speaks instead — never stuck.</div>
     <div class="tile"><b>🌐 24/7 Workers</b>APIv2, APIv3 and APIv30 on Cloudflare, health-checked every 15 minutes.</div>
     <div class="tile"><b>👩‍💻 10 languages</b><a href="https://rowdy-ai-hq.github.io/Card-a-Rowt/developers.html">Developers: Rowdy Voice in 10 languages</a></div>
@@ -70,7 +70,7 @@ function preloadKokoro() {
   kokoroPromise = (async () => {
     const { KokoroTTS } = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js');
     return KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
-      dtype: 'q8', device: 'wasm',
+      dtype: 'q4', device: 'wasm',
       progress_callback: (p) => {
         if (p && typeof p.progress === 'number') {
           bar.value = Math.round(p.progress);
@@ -105,8 +105,12 @@ async function speak(text) {
     if (!kokoroReady) setStatus('Loading Kokoro AI voice… (browser voice if it takes over 5s)');
     const tts = await withTimeout(preloadKokoro());
     const sentences = split(text);
+    // Stream chunks: first sentence fast, generate next while playing.
+    let nextAudio = withTimeout(tts.generate(sentences[0], { voice: 'af_heart', speed: 0.96 }));
     for (let i = 0; i < sentences.length; i++) {
-      const audio = await withTimeout(tts.generate(sentences[i], { voice: 'af_heart', speed: 0.96 }));
+      const audio = await nextAudio;
+      if (i + 1 < sentences.length)
+        nextAudio = withTimeout(tts.generate(sentences[i + 1], { voice: 'af_heart', speed: 0.96 }));
       setStatus('Speaking with Kokoro Heart (AI voice)…');
       await audio.play();
       if (i + 1 < sentences.length) await sleep(pauseMs(sentences[i]));
