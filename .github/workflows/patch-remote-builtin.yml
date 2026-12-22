@@ -27,7 +27,7 @@ jobs:
           $('connect').onclick=()=>{connectShell();$('gearMenu').classList.remove('open');};
           $('disconnect').onclick=()=>{if(ws)ws.close();$('gearMenu').classList.remove('open');};
           connectShell();""", s, flags=re.S)
-          assert 'id="server"' not in s and 'id="token"' not in s, 'fields remain'
+          s=re.sub(r"term\.writeln\('[^']*(Rowdy Shell|Not connected|Connecting to)[^']*'\);",'',s)           s=s.replace('term.writeln(\'Connecting to Rowdy Cloudflare shell (APIv3 \u2192 APIv2 \u2192 Container)…\');','')           assert 'id="server"' not in s and 'id="token"' not in s, 'fields remain'
           assert 'wss://apiv3.areturns13.workers.dev/shell' in s
           open(p,'w').write(s); print('patched', len(s))
           PY
