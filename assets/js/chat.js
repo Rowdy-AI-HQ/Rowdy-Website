@@ -5,7 +5,7 @@
 // the chat form (mobile + desktop), backed by the rowdy-usage Worker.
 // At 100% new chats are blocked until the weekly reset; failed chats
 // are refunded so they do not count toward usage.
-import { createRowdyApi } from "./api.js";
+import { createRowdyApi, ROWDY_MODELS, DEFAULT_ROWDY_MODEL, resolveRowdyModel } from "./api.js";
 import { createUsageClient, createUsageCard, renderUsageCard } from "./usage.js";
 
 export function formatHealth(health) {
@@ -25,7 +25,7 @@ export function initChat(documentRef, api, usageClient) {
   const logEl = documentRef.getElementById("chat-log");
   const formEl = documentRef.getElementById("chat-form");
   const inputEl = documentRef.getElementById("chat-input");
-  const sourceEl = documentRef.getElementById("chat-source");
+  const sourceEl = documentRef.getElementById("chat-source"); const modelEl = documentRef.getElementById("model-picker"); const imageFormEl = documentRef.getElementById("image-form"); const imagePromptEl = documentRef.getElementById("image-prompt"); const imageButtonEl = documentRef.getElementById("image-button"); const imageStatusEl = documentRef.getElementById("image-status"); const imageResultEl = documentRef.getElementById("image-result"); const generatedImageEl = documentRef.getElementById("generated-image"); const imageMetaEl = documentRef.getElementById("image-meta"); const imageDownloadEl = documentRef.getElementById("image-download"); const storage = (() => { try { return documentRef.defaultView && documentRef.defaultView.localStorage; } catch { return null; } })(); let currentModel = resolveRowdyModel(storage && storage.getItem("rowdy-model")); if (modelEl) { modelEl.value = currentModel; modelEl.addEventListener("change", () => { currentModel = resolveRowdyModel(modelEl.value); modelEl.value = currentModel; try { if (storage) storage.setItem("rowdy-model", currentModel); } catch {} if (sourceEl) sourceEl.textContent = "Model: " + currentModel + (currentModel === DEFAULT_ROWDY_MODEL ? " (highest/best, default)" : ""); }); } function selectedModel() { return resolveRowdyModel(modelEl ? modelEl.value : currentModel); }
   if (!statusEl || !formEl) return null;
 
   const usageCard = createUsageCard(documentRef);
@@ -68,7 +68,7 @@ export function initChat(documentRef, api, usageClient) {
   checkHealth();
   refreshUsage();
 
-  formEl.addEventListener("submit", async (event) => {
+  if (imageFormEl) imageFormEl.addEventListener("submit", async (event) => { event.preventDefault(); const prompt = (imagePromptEl && imagePromptEl.value || "").trim(); if (!prompt) return; const tier = selectedModel(); if (imageStatusEl) imageStatusEl.textContent = "Generating AI image with " + tier + "…"; if (imageButtonEl) imageButtonEl.disabled = true; try { const result = await client.generateImage(prompt, tier); if (generatedImageEl) { generatedImageEl.src = result.image; generatedImageEl.alt = "AI-generated image: " + prompt; } if (imageMetaEl) imageMetaEl.textContent = (result.modelLabel || result.model || tier) + " · " + (result.baseModel || "Workers AI"); if (imageDownloadEl) { imageDownloadEl.href = result.image; imageDownloadEl.download = "rowdy-" + (result.model || tier) + "-image.jpg"; } if (imageResultEl) imageResultEl.hidden = false; if (imageStatusEl) imageStatusEl.textContent = "AI-generated image ready (" + (result.model || tier) + ")."; } catch (err) { if (imageStatusEl) imageStatusEl.textContent = "Image generation failed — no fake image shown. " + String((err && err.message) || err); } finally { if (imageButtonEl) imageButtonEl.disabled = false; } }); formEl.addEventListener("submit", async (event) => {
     event.preventDefault();
     const message = (inputEl.value || "").trim();
     if (!message) return;
@@ -87,9 +87,9 @@ export function initChat(documentRef, api, usageClient) {
     const counted = Boolean(gate && gate.allowed);
     if (gate) renderUsageCard(usageCard, gate.usage);
     try {
-      const result = await client.chat(message);
+      const result = await client.chat(message, selectedModel());
       addMessage("rowdy", result.reply);
-      if (sourceEl) sourceEl.textContent = "Source: " + (result.source || "APIv2") + " · " + result._baseUrl + "/chat";
+      if (sourceEl) sourceEl.textContent = "Source: " + (result.source || "APIv2") + " · Model: " + (result.model || selectedModel()) + (result.baseModel ? " · Base: " + result.baseModel : "") + " · " + (result._baseUrl || "") + "/chat";
     } catch {
       addMessage("rowdy", "I could not reach the Rowdy API just now. Please try again in a moment.");
       if (sourceEl) sourceEl.textContent = "Chat failed (APIv3 gateway and APIv2 direct both unreachable).";
@@ -99,7 +99,7 @@ export function initChat(documentRef, api, usageClient) {
     }
   });
 
-  return { checkHealth, refreshUsage, usageCard };
+  return { checkHealth, refreshUsage, usageCard, selectedModel, models: ROWDY_MODELS };
 }
 
 if (typeof document !== "undefined" && document.getElementById("chat-form")) {
