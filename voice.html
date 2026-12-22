@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rowdy Voice — Kokoro AI voice (not a real human)</title>
+<meta name="description" content="Hear Rowdy speak with the free Kokoro Heart AI voice. Preload, cache, progress, and browser-voice fallback on timeout.">
+<style>
+  :root{color-scheme:dark;--bg:#070b16;--card:#101830;--ink:#eef2ff;--muted:#a9b4d6;--accent:#7c5cff;--accent2:#00d4ff}
+  *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(900px 500px at 20% -10%,#2a1e6e,transparent),radial-gradient(800px 500px at 110% 10%,#063a4d,transparent),var(--bg);color:var(--ink)}
+  header,main,footer{max-width:880px;margin:auto;padding:20px}
+  nav{display:flex;gap:16px;flex-wrap:wrap}nav a{color:var(--muted);text-decoration:none}nav a:hover{color:#fff}
+  .hero{text-align:center;padding:36px 0 10px}
+  .orb{width:120px;height:120px;margin:18px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b7a6ff,var(--accent) 45%,#1b1145);box-shadow:0 0 60px #7c5cff88;animation:pulse 2.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  h1{font-size:clamp(32px,6vw,54px);margin:.2em 0}.sub{color:var(--muted);font-size:18px}
+  .card{background:linear-gradient(180deg,#141e42,var(--card));border:1px solid #26336e;border-radius:20px;padding:22px;margin:18px 0;box-shadow:0 18px 50px #0008}
+  textarea{width:100%;min-height:84px;border-radius:14px;border:1px solid #2b3a7d;background:#0a1128;color:var(--ink);padding:14px;font-size:17px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+  button{border:0;border-radius:999px;padding:13px 22px;font-size:16px;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  button.secondary{background:#1b2752}button:disabled{opacity:.55}
+  #status{color:var(--muted);min-height:1.4em}
+  progress{width:100%;height:14px;accent-color:var(--accent2)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .tile{background:#0c1430;border:1px solid #22306a;border-radius:16px;padding:16px}.tile b{display:block;margin-bottom:6px}
+  a{color:var(--accent2)}footer{color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<header><nav>
+  <a href="index.html">Home</a><a href="features.html">Features</a>
+  <a href="voice.html"><b>Voice</b></a><a href="download.html">Download</a>
+  <a href="about.html">About</a><a href="contact.html">Contact</a>
+</nav></header>
+<main>
+  <section class="hero">
+    <div class="orb" aria-hidden="true"></div>
+    <h1>Rowdy Voice</h1>
+    <p class="sub">Kokoro Heart AI voice — not a real human. Free, natural rate 0.96, sentence pauses.</p>
+  </section>
+  <section class="card">
+    <label for="text"><b>Say this</b></label>
+    <textarea id="text">Hi, I am Rowdy. This is my AI voice, not a real human. How natural does this sound?</textarea>
+    <div class="row">
+      <button id="speak">▶ Speak with Kokoro</button>
+      <button id="ask" class="secondary">Ask Rowdy (APIv2) + speak</button>
+      <button id="stop" class="secondary">Stop</button>
+    </div>
+    <p id="status" role="status">Kokoro preloads in the background and is cached after the first download.</p>
+    <progress id="bar" max="100" value="0" aria-label="Kokoro loading progress"></progress>
+  </section>
+  <section class="grid">
+    <div class="tile"><b>⚡ Preload + cache</b>Model downloads once, then loads from browser cache.</div>
+    <div class="tile"><b>⏱ 5s timeout fallback</b>If Kokoro is slow, the browser voice speaks instead — never stuck.</div>
+    <div class="tile"><b>🌐 24/7 Workers</b>APIv2, APIv3 and APIv30 on Cloudflare, health-checked every 15 minutes.</div>
+    <div class="tile"><b>👩‍💻 10 languages</b><a href="https://rowdy-ai-hq.github.io/Card-a-Rowt/developers.html">Developers: Rowdy Voice in 10 languages</a></div>
+  </section>
+</main>
+<footer>Rowdy Voice · AI voice — not a real human · <a href="https://apiv2.areturns13.workers.dev/health">APIv2 health</a></footer>
+<script type="module">
+const statusEl = document.getElementById('status');
+const bar = document.getElementById('bar');
+const setStatus = (s) => { statusEl.textContent = s; };
+let kokoroPromise = null, kokoroReady = false;
+const TIMEOUT = 5000;
+const withTimeout = (p) => Promise.race([p, new Promise((_, r) =>
+  setTimeout(() => r(new Error('Kokoro timed out after 5s')), TIMEOUT))]);
+function preloadKokoro() {
+  if (kokoroPromise) return kokoroPromise;
+  kokoroPromise = (async () => {
+    const { KokoroTTS } = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js');
+    return KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
+      dtype: 'q8', device: 'wasm',
+      progress_callback: (p) => {
+        if (p && typeof p.progress === 'number') {
+          bar.value = Math.round(p.progress);
+          setStatus('Loading Kokoro AI voice… ' + Math.round(p.progress) + '%');
+        }
+      },
+    });
+  })();
+  kokoroPromise.then(() => { kokoroReady = true; bar.value = 100;
+    setStatus('Kokoro AI voice ready (cached for next time).'); })
+    .catch(() => { kokoroPromise = null; });
+  return kokoroPromise;
+}
+preloadKokoro(); // background preload + cache
+const split = (t) => t.replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/).filter(Boolean);
+const pauseMs = (s) => s.endsWith('?') || s.endsWith('!') ? 420 : s.endsWith('.') ? 320 : 160;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function speakBrowser(text) {
+  const sentences = split(text);
+  for (let i = 0; i < sentences.length; i++) {
+    await new Promise((resolve) => {
+      const u = new SpeechSynthesisUtterance(sentences[i]);
+      u.rate = 0.96; u.pitch = 1.0; u.lang = 'en-US';
+      u.onend = u.onerror = resolve;
+      speechSynthesis.speak(u);
+    });
+    if (i + 1 < sentences.length) await sleep(pauseMs(sentences[i]));
+  }
+}
+async function speak(text) {
+  try {
+    if (!kokoroReady) setStatus('Loading Kokoro AI voice… (browser voice if it takes over 5s)');
+    const tts = await withTimeout(preloadKokoro());
+    const sentences = split(text);
+    for (let i = 0; i < sentences.length; i++) {
+      const audio = await withTimeout(tts.generate(sentences[i], { voice: 'af_heart', speed: 0.96 }));
+      setStatus('Speaking with Kokoro Heart (AI voice)…');
+      await audio.play();
+      if (i + 1 < sentences.length) await sleep(pauseMs(sentences[i]));
+    }
+    setStatus('Done. Tap Speak to hear it again.');
+  } catch (e) {
+    setStatus('Kokoro timed out — speaking with the browser voice instead.');
+    await speakBrowser(text);
+    setStatus('Done (browser voice). Kokoro keeps loading in the background.');
+  }
+}
+document.getElementById('speak').onclick = () => speak(document.getElementById('text').value);
+document.getElementById('stop').onclick = () => { speechSynthesis.cancel(); setStatus('Stopped.'); };
+document.getElementById('ask').onclick = async () => {
+  setStatus('Asking Rowdy (APIv2)…');
+  try {
+    const res = await fetch('https://apiv2.areturns13.workers.dev/chat', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Say hello in one short sentence.' }),
+    });
+    const data = await res.json();
+    const reply = data.reply || data.response || data.message || data.text || '';
+    if (!reply) throw new Error('empty reply');
+    document.getElementById('text').value = reply;
+    await speak(reply);
+  } catch (e) { setStatus('APIv2 unreachable: ' + e.message); }
+};
+</script>
+</body>
+</html>
