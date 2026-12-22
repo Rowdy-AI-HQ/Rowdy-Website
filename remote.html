@@ -13,9 +13,8 @@ main{max-width:1100px;margin:auto;padding:14px 14px 96px}
 .gearMenu{display:none;position:fixed;top:74px;right:14px;z-index:30;width:min(430px,calc(100vw - 28px));background:#071633;border:1px solid #2563eb;border-radius:16px;padding:14px;box-shadow:0 0 28px rgba(37,99,235,.55)}
 .gearMenu.open{display:block}.gearMenu h3{margin:0 0 10px;color:#60a5fa;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 .bar{display:grid;gap:8px}.bar input{background:#020617;color:#dbeafe;border:1px solid #1e40af;border-radius:10px;padding:11px;font:inherit;width:100%}
-.bar button{background:#1d4ed8;color:#fff;border:1px solid #60a5fa;border-radius:10px;padding:10px;font:inherit;cursor:pointer}
-.bar button.demo{background:#450a0a;border-color:#ef4444;box-shadow:0 0 12px rgba(239,68,68,.4)}
-.note{color:#93c5fd;font-size:12px;line-height:1.6}.err{color:#f87171;text-shadow:0 0 8px rgba(239,68,68,.6)}
+.bar button{background:linear-gradient(90deg,#2563eb,#dc2626);color:#fff;border:1px solid #60a5fa;border-radius:10px;padding:10px;font:inherit;cursor:pointer}
+.note{color:#93c5fd;font-size:12px;line-height:1.6}
 .tabs{display:flex;gap:8px;margin:14px 0 10px}.tabs button{background:#071633;color:#93c5fd;border:1px solid #1e40af;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer}
 .tabs button[aria-selected="true"]{background:#1d4ed8;color:#fff;border-color:#60a5fa;box-shadow:0 0 16px rgba(59,130,246,.7)}
 #shellPanel{position:relative;border:1px solid #2563eb;border-radius:18px;padding:36px 10px 10px;background:linear-gradient(180deg,#0a1f44,#020617 44px);box-shadow:0 0 34px rgba(37,99,235,.45),0 0 60px rgba(239,68,68,.15)}
@@ -35,14 +34,14 @@ h2{color:#60a5fa;letter-spacing:.08em;text-transform:uppercase;font-size:12px;ma
 .ask button{background:linear-gradient(90deg,#2563eb,#dc2626);color:#fff;border:0;border-radius:999px;padding:10px 18px;font:inherit;cursor:pointer}
 @media(max-width:640px){main{padding:10px 10px 92px}#shell{height:calc(100dvh - 222px);min-height:300px}.winDots b{display:none}}
 </style></head><body><main>
-<div class="top"><button class="remoteBtn" id="remoteBtn" aria-haspopup="true">🖥 Remote ⌄</button>
+<div class="top"><button class="remoteBtn" id="remoteBtn">🖥 Remote ⌄</button>
 <span class="status"><span class="dot" id="dot"></span><span id="runtime">htch-runtime · not connected</span></span>
 <button class="gear" id="gear" aria-label="Shell connection settings">⚙</button></div>
-<div class="gearMenu" id="gearMenu"><h3>Connect Rowdy-Shell</h3>
-<div class="bar"><input id="server" placeholder="https://your-rowdyx-server.example" aria-label="RowdyX server URL">
+<div class="gearMenu" id="gearMenu"><h3>Connect real Cloudflare shell</h3>
+<div class="bar"><input id="server" value="https://apiv3.areturns13.workers.dev" aria-label="Shell gateway URL">
 <input id="token" type="password" placeholder="RowdyX token" aria-label="RowdyX token">
-<button id="connect">Connect real shell</button><button class="demo" id="demo">Demo shell (labeled, local only)</button></div>
-<p class="note">Real Linux shell runs only on your own RowdyX / Rowdy-Shell server (node-pty <code>bash -l</code>, WebSocket, token auth) or Cloudflare Containers. Never a public unauthenticated shell. <a href="https://github.com/Rowdy-AI-HQ/Rowdy-Shell" style="color:#60a5fa">Rowdy-Shell repo</a></p></div>
+<button id="connect">Connect real shell</button></div>
+<p class="note">Real Linux shell only: browser → APIv3 gateway → APIv2 route → Rowdy-Shell on Cloudflare Containers (node-pty bash, WebSocket, token auth). No demo shell. Never a public unauthenticated shell. <a href="https://github.com/Rowdy-AI-HQ/Rowdy-Shell" style="color:#60a5fa">Rowdy-Shell repo</a></p></div>
 <div class="tabs" role="tablist"><button role="tab" aria-selected="false" id="tabHome">Remote</button><button role="tab" aria-selected="true" id="tabShell">Shell</button></div>
 <section id="shellPanel"><div class="winDots"><span class="r"></span><span class="y"></span><span class="b"></span><b>rowdy@htch-runtime: ~/shell</b></div>
 <div id="shell" aria-label="RowdyX shell terminal"></div></section>
@@ -64,35 +63,20 @@ const term=new Terminal({cursorBlink:true,convertEol:true,fontFamily:'ui-monospa
 theme:{background:'#020617',foreground:'#dbeafe',cursor:'#60a5fa',cursorAccent:'#020617',selectionBackground:'rgba(37,99,235,.45)',black:'#020617',red:'#f87171',green:'#93c5fd',yellow:'#fca5a5',blue:'#60a5fa',magenta:'#f87171',cyan:'#38bdf8',white:'#eff6ff',brightRed:'#ef4444',brightBlue:'#93c5fd'}});
 const fit=new FitAddon.FitAddon();term.loadAddon(fit);term.open($('shell'));
 function refit(){try{fit.fit();sendResize();}catch(e){}}
-let ws=null,demo=false,line='';
-function prompt(){term.write('\r\n\x1b[38;5;75mrowdy@htch-runtime\x1b[0m:\x1b[38;5;203m~\x1b[0m$ ');}
-term.writeln('\x1b[38;5;75mRowdy Shell\x1b[0m — blue/red terminal. Open ⚙ to connect your real shell, or run the labeled demo.');
-term.writeln('Demo commands: help, pwd, whoami, echo, clear');prompt();
+let ws=null;
+term.writeln('\x1b[38;5;75mRowdy Shell\x1b[0m — real Cloudflare Linux shell only.');
+term.writeln('\x1b[38;5;203mNot connected.\x1b[0m Open ⚙, enter your token, and connect.');
 function setStatus(t,on){$('runtime').textContent=t;$('dot').className='dot'+(on?' on':'');}
 function sendResize(){if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'resize',cols:term.cols,rows:term.rows}));}
-function demoCmd(cmd){const c=cmd.trim();
- if(c==='help')term.writeln('DEMO commands: help pwd whoami echo clear — connect a real Rowdy-Shell server in ⚙ for bash.');
- else if(c==='pwd')term.writeln('/home/rowdyx/demo (DEMO)');
- else if(c==='whoami')term.writeln('rowdyx-demo');
- else if(c.startsWith('echo '))term.writeln(c.slice(5));
- else if(c==='clear')term.clear();
- else if(c)term.writeln('\x1b[38;5;203mDEMO: unknown command: '+c+'\x1b[0m');
- prompt();}
-term.onData(d=>{if(ws&&ws.readyState===1){ws.send(JSON.stringify({type:'input',data:d}));return;}
- if(!demo)return;
- if(d==='\r'){term.write('\r\n');demoCmd(line);line='';}
- else if(d==='\x7f'){if(line){line=line.slice(0,-1);term.write('\b \b');}}
- else if(d==='\x03'){line='';term.write('^C');prompt();}
- else{line+=d;term.write(d);}});
-$('demo').onclick=()=>{demo=true;setStatus('htch-runtime · DEMO (local, labeled)',false);addRecent('Demo shell');term.writeln('\r\n\x1b[38;5;203mDEMO mode — not a real Linux shell.\x1b[0m');prompt();$('gearMenu').classList.remove('open');term.focus();};
+term.onData(d=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'input',data:d}));});
 $('connect').onclick=()=>{const base=$('server').value.trim().replace(/\/$/,'');const tok=$('token').value;
- if(!base||!tok){term.writeln('\r\n\x1b[38;5;203mEnter server URL and token in ⚙.\x1b[0m');prompt();return;}
+ if(!base||!tok){term.writeln('\x1b[38;5;203mNot connected: enter gateway URL and token in ⚙.\x1b[0m');return;}
  const url=base.replace(/^http/,'ws')+'/shell?token='+encodeURIComponent(tok);
- term.writeln('\r\nConnecting to real shell…');ws=new WebSocket(url);
- ws.onopen=()=>{demo=false;setStatus('htch-runtime · connected (real shell)',true);addRecent('Real shell '+base);sendResize();term.focus();};
+ term.writeln('Connecting to real Cloudflare shell…');ws=new WebSocket(url);
+ ws.onopen=()=>{setStatus('htch-runtime · connected (real shell)',true);addRecent('Real shell '+base);sendResize();term.focus();};
  ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='output')term.write(m.data);}catch(_){term.write(String(e.data));}};
- ws.onclose=()=>{setStatus('htch-runtime · disconnected',false);term.writeln('\r\n\x1b[38;5;203m[disconnected — reconnect in ⚙]\x1b[0m');prompt();};
- ws.onerror=()=>term.writeln('\r\n\x1b[38;5;203m[connection error]\x1b[0m');
+ ws.onclose=()=>{setStatus('htch-runtime · not connected',false);term.writeln('\r\n\x1b[38;5;203mNot connected — shell closed. Reconnect in ⚙.\x1b[0m');};
+ ws.onerror=()=>term.writeln('\r\n\x1b[38;5;203mNot connected: connection error.\x1b[0m');
  $('gearMenu').classList.remove('open');};
 function show(shell){$('shellPanel').hidden=!shell;$('homePanel').hidden=shell;
  $('tabShell').setAttribute('aria-selected',shell);$('tabHome').setAttribute('aria-selected',!shell);
@@ -105,8 +89,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',refit);
 show(true);
 $('askForm').onsubmit=async e=>{e.preventDefault();const q=$('ask').value.trim();if(!q)return;$('ask').value='';show(true);
  term.writeln('\r\n\x1b[38;5;75mAsk RowdyX:\x1b[0m '+q);addRecent(q);
- try{const r=await fetch('https://apiv2.areturns13.workers.dev/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:q,model:'rowdy-3.0'})});
+ try{const r=await fetch('https://apiv3.areturns13.workers.dev/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:q,model:'rowdy-3.0'})});
  const j=await r.json();term.writeln(j.reply||j.error||'No reply.');}
- catch(err){term.writeln('\x1b[38;5;203mAsk failed: '+err.message+'\x1b[0m');}
- prompt();};
+ catch(err){term.writeln('\x1b[38;5;203mAsk failed: '+err.message+'\x1b[0m');}};
 </script></body></html>
