@@ -24,7 +24,7 @@ jobs:
           $('disconnect').onclick=()=>{if(ws)ws.close();$('gearMenu').classList.remove('open');};
           connectShell();""", s, flags=re.S)
           s=re.sub(r"term\.writeln\('[^']*(Rowdy Shell|Not connected|Connecting to|Open)[^']*'\);",'',s)
-          assert 'id="server"' not in s and 'id="token"' not in s
+          s=s.replace('<button class="remoteBtn"','<button class="backBtn" id="backBtn" aria-label="Back">\u2190</button><button class="remoteBtn"',1); s=s.replace('</style>','.backBtn{background:#0a1f44;color:#93c5fd;border:1px solid #3b82f6;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer;box-shadow:0 0 12px rgba(59,130,246,.55);flex:none}</style>',1); s=s.replace("$('gear').onclick","$('backBtn').onclick=()=>{if(history.length>1)history.back();else location.href='https://rowdy-ai-hq.github.io/Card-a-Rowt/';};$('gear').onclick",1); assert 'id="server"' not in s and 'id="token"' not in s
           assert 'wss://apiv3.areturns13.workers.dev/shell' in s
           open(p,'w').write(s); print('patched',len(s))
           PY
